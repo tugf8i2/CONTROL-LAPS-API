@@ -9,6 +9,11 @@ export interface User {
   createdAt: string;
 }
 
+// The password hash is only available through the authentication lookup.
+export interface AuthUser extends User {
+  passwordHash: string | null;
+}
+
 export interface UserFilters {
   rol?: UserRole;
   activo?: boolean;
@@ -19,6 +24,7 @@ export interface UserRepository {
   findAll(filters?: UserFilters): Promise<User[]>;
   findById(id: string): Promise<User | null>;
   findByEmail(email: string): Promise<User | null>;
+  findAuthByEmail(email: string): Promise<AuthUser | null>;
   update(id: string, changes: IUpdateUserDTO): Promise<User | null>;
   setActive(id: string, activo: boolean): Promise<User | null>;
 }

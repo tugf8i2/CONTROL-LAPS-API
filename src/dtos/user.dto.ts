@@ -1,4 +1,5 @@
-export type UserRole = "ADMIN" | "GUARDA" | "INSTRUCTOR";
+import type { UserRole } from "../auth/roles.js";
+export type { UserRole } from "../auth/roles.js";
 
 export interface ICreateUserDTO {
   nombre: string;

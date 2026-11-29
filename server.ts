@@ -1,11 +1,13 @@
 import "dotenv/config";
 import type { Server } from "node:http";
+import { getJwtSecret } from "./src/auth/jwt.js";
 import app from "./src/app.js";
 import { prisma } from "./src/db/prisma.js";
 
 const PORT = Number(process.env.PORT ?? 5000);
 
 const startServer = async (): Promise<void> => {
+  getJwtSecret();
   await prisma.$connect();
 
   const server: Server = app.listen(PORT, () => {

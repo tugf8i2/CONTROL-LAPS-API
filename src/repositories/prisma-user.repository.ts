@@ -1,6 +1,7 @@
 import type { PrismaClient } from "../generated/prisma/client.js";
 import type { ICreateUserDTO, IUpdateUserDTO } from "../dtos/user.dto.js";
-import type { User, UserFilters, UserRepository } from "./user.repository.js";
+import { isUserRole } from "../auth/roles.js";
+import type { AuthUser, User, UserFilters, UserRepository } from "./user.repository.js";
 
 type UserRow = {
   id: string;
@@ -38,6 +39,12 @@ export class PrismaUserRepository implements UserRepository {
   async findByEmail(email: string): Promise<User | null> {
     const row = await this.database.user.findUnique({ where: { email } });
     return row ? this.toDomain(row) : null;
+  }
+
+  async findAuthByEmail(email: string): Promise<AuthUser | null> {
+    const row = await this.database.user.findUnique({ where: { email } });
+    if (!row || !isUserRole(row.rol)) return null;
+    return { ...this.toDomain(row), rol: row.rol, passwordHash: row.passwordHash };
   }
 
   async update(id: string, changes: IUpdateUserDTO): Promise<User | null> {
