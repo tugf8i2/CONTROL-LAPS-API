@@ -9,7 +9,10 @@
     "start": "node dist/server.js",
     "db:validate": "prisma validate",
     "db:generate": "prisma generate",
-    "db:studio": "prisma studio"
+    "db:studio": "prisma studio",
+    "db:patch:auth": "prisma db execute --file prisma/patches/add_user_password_hash.sql",
+    "auth:password": "tsx scripts/set-user-password.ts",
+    "test": "tsx --test tests/*.test.ts"
   },
   "type": "module",
   "engines": {
@@ -18,14 +21,17 @@
   "dependencies": {
     "@prisma/adapter-pg": "^7.0.0",
     "@prisma/client": "^7.0.0",
+    "bcryptjs": "^3.0.3",
     "cors": "^2.8.6",
     "dotenv": "^18.0.6",
     "express": "^5.2.1",
+    "jsonwebtoken": "^9.0.3",
     "pg": "^8.23.1"
   },
   "devDependencies": {
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
+    "@types/jsonwebtoken": "^9.0.10",
     "@types/node": "^26.6.5",
     "@types/pg": "^8.15.5",
     "prisma": "^7.0.0",
