@@ -11,15 +11,19 @@ export interface Loan extends ICreateLoanDTO {
 
 export interface LoanFilters {
   roomId?: string;
+  instructorId?: string;
+  guardaId?: string;
 }
 
 export interface LoanRepository {
+  isActiveInstructor(id: string): Promise<boolean>;
   create(input: ICreateLoanDTO): Promise<Loan>;
   findAll(filters?: LoanFilters): Promise<Loan[]>;
   findById(id: string): Promise<Loan | null>;
   updateStatus(
     id: string,
     expectedStatus: LoanStatus,
-    status: LoanStatus
+    status: LoanStatus,
+    instructorId: string
   ): Promise<Loan | null>;
 }

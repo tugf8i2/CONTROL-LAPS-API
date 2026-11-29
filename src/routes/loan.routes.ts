@@ -6,11 +6,14 @@ import {
   validateLoanSearchQuery
 } from "../middlewares/validateLoan.middleware.js";
 
-const router = Router();
+import { authenticate, authorize } from "../middlewares/auth.middleware.js";
 
-router.post("/", validateLoanPayload, LoanController.createLoan);
-router.get("/search", validateLoanSearchQuery, LoanController.getLoansByFilter);
-router.get("/:id", validateLoanIdParameter, LoanController.getLoanById);
-router.put("/:id/accept", validateLoanIdParameter, LoanController.acceptLoanInventory);
+const router = Router();
+router.use(authenticate);
+
+router.post("/", authorize("GUARDA"), validateLoanPayload, LoanController.createLoan);
+router.get("/search", authorize("ADMIN", "GUARDA", "INSTRUCTOR"), validateLoanSearchQuery, LoanController.getLoansByFilter);
+router.get("/:id", authorize("ADMIN", "GUARDA", "INSTRUCTOR"), validateLoanIdParameter, LoanController.getLoanById);
+router.put("/:id/accept", authorize("INSTRUCTOR"), validateLoanIdParameter, LoanController.acceptLoanInventory);
 
 export default router;

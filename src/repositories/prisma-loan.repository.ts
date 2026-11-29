@@ -16,6 +16,13 @@ type LoanRow = {
 export class PrismaLoanRepository implements LoanRepository {
   constructor(private readonly database: PrismaClient) {}
 
+  async isActiveInstructor(id: string): Promise<boolean> {
+    const instructor = await this.database.user.findFirst({
+      where: { id, rol: "INSTRUCTOR", activo: true }, select: { id: true }
+    });
+    return instructor !== null;
+  }
+
   async create(input: ICreateLoanDTO): Promise<Loan> {
     const row = await this.database.loan.create({
       data: {
@@ -30,7 +37,11 @@ export class PrismaLoanRepository implements LoanRepository {
 
   async findAll(filters: LoanFilters = {}): Promise<Loan[]> {
     const rows = await this.database.loan.findMany({
-      where: filters.roomId ? { roomId: filters.roomId } : undefined,
+      where: {
+        ...(filters.roomId ? { roomId: filters.roomId } : {}),
+        ...(filters.instructorId ? { instructorId: filters.instructorId } : {}),
+        ...(filters.guardaId ? { guardaId: filters.guardaId } : {})
+      },
       orderBy: { createdAt: "desc" }
     });
     return rows.map((row) => this.toDomain(row));
@@ -46,11 +57,13 @@ export class PrismaLoanRepository implements LoanRepository {
   async updateStatus(
     id: string,
     expectedStatus: LoanStatus,
-    status: LoanStatus
+    status: LoanStatus,
+    instructorId: string
   ): Promise<Loan | null> {
     const changed = await this.database.loan.updateMany({
       where: {
         id: BigInt(id),
+        instructorId,
         estado: expectedStatus
       },
       data: {
